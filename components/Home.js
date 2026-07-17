@@ -1,88 +1,112 @@
-import { useEffect, useMemo } from "react";
+import { useMemo, useState } from "react";
 import useProduct from "../utils/hooks/useProuct";
 import ProductCard, {
-  withHighRatingLabel,
   withDiscountLabel,
+  withHighRatingLabel,
 } from "./ProductCard";
-import StarRating from "./StarRating";
 import SideBar from "./SideBar";
-import { useState } from "react";
-import { useSearchParams } from "react-router";
 
+const initialFilters = {
+  query: "",
+  category: "all",
+  maxPrice: 2000,
+  rating: 0,
+  sortBy: "featured",
+};
 const Home = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const sortOrder = searchParams.get("sortBy");
   const data = useProduct();
-  // useEffect(() => {
-  //   setSearchParams({ sortBy: "rating-desc" });
-  // }, []);
-  const products = data?.products ?? null;
-  const sortedProducts = useMemo(() => {
-    if (!products) return [];
-
-    const updated = [...products];
-
-    switch (sortOrder) {
-      case "price-asc":
-        updated.sort((a, b) => a.price - b.price);
-        break;
-
-      case "price-desc":
-        updated.sort((a, b) => b.price - a.price);
-        break;
-
-      case "rating-desc":
-        updated.sort((a, b) => b.rating - a.rating);
-        break;
-      case "rating-asc":
-        updated.sort((a, b) => a.rating - b.rating);
-        break;
-
-      default:
-        break;
-    }
-
-    return updated;
-  }, [, products, sortOrder]);
-  if (!data) {
-    return <h2>Loading...</h2>;
-  }
-
-  const RatedProductCard = withHighRatingLabel(ProductCard);
-  const DiscountProductCard = withDiscountLabel(ProductCard);
-
-  return (
-    <div className="flex gap-2 items-stretch ">
-      <div className="shadow-2xl flex-3 fixed left-0 w-[250] md:w-[300] bg-white md:flex-1 rounded-lg">
-        <SideBar setSearchParams={setSearchParams} />
-      </div>
-
-      <div className="flex flex-wrap gap-4 flex-4 ml-[250] md:ml-[300] ">
-        {sortedProducts.map((product) => {
-          return product.discountPercentage > 15 ? (
-            <DiscountProductCard
-              key={product?.id}
-              name={product?.title}
-              rating={product?.rating}
-              price={product?.price}
-              description={product.description}
-              image={product.thumbnail}
-              id={product.id}
-            />
-          ) : (
-            <ProductCard
-              key={product?.id}
-              name={product?.title}
-              rating={product?.rating}
-              price={product?.price}
-              description={product.description}
-              image={product.thumbnail}
-              id={product.id}
-            />
+  const [filters, setFilters] = useState(initialFilters);
+  const products = data?.products ?? [];
+  const categories = useMemo(
+    () => [...new Set(products.map((item) => item.category))].sort(),
+    [products],
+  );
+  const visibleProducts = useMemo(
+    () =>
+      products
+        .filter((item) => {
+          const matchesQuery = `${item.title} ${item.description}`
+            .toLowerCase()
+            .includes(filters.query.toLowerCase());
+          return (
+            matchesQuery &&
+            (filters.category === "all" ||
+              item.category === filters.category) &&
+            item.price <= filters.maxPrice &&
+            item.rating >= filters.rating
           );
-        })}
+        })
+        .sort((a, b) =>
+          filters.sortBy === "price-asc"
+            ? a.price - b.price
+            : filters.sortBy === "price-desc"
+              ? b.price - a.price
+              : filters.sortBy === "rating-desc"
+                ? b.rating - a.rating
+                : 0,
+        ),
+    [products, filters],
+  );
+  const changeFilter = (key, value) =>
+    setFilters((current) => ({
+      ...current,
+      [key]: key === "maxPrice" || key === "rating" ? Number(value) : value,
+    }));
+  if (!data)
+    return <div className="state-message">Loading the collection…</div>;
+  return (
+    <section className="catalogue">
+      <div className="catalogue-intro">
+        <p className="eyebrow">Curated essentials</p>
+        <h1>Find something you’ll love.</h1>
+        <p>Thoughtful products, simple shopping.</p>
       </div>
-    </div>
+      <div className="catalogue-layout">
+        <SideBar
+          filters={filters}
+          categories={categories}
+          onChange={changeFilter}
+          onReset={() => setFilters(initialFilters)}
+        />
+        <div className="product-area">
+          <div className="results-bar">
+            <span>{visibleProducts.length} products found</span>
+            <span>
+              {filters.category === "all"
+                ? "All collections"
+                : filters.category}
+            </span>
+          </div>
+          {visibleProducts.length ? (
+            <div className="product-grid">
+              {visibleProducts.map((product) => {
+                const Card =
+                  product.discountPercentage > 15
+                    ? withDiscountLabel(ProductCard)
+                    : product.rating >= 4.7
+                      ? withHighRatingLabel(ProductCard)
+                      : ProductCard;
+                return (
+                  <Card
+                    key={product.id}
+                    id={product.id}
+                    name={product.title}
+                    rating={product.rating}
+                    price={product.price}
+                    description={product.description}
+                    image={product.thumbnail}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div className="state-message">
+              No products match these filters. Try resetting them.
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 };
 export default Home;

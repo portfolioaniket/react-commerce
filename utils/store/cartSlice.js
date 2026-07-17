@@ -32,11 +32,14 @@ const cartSlice = createSlice({
         state.items = state.items?.filter((i) => i.id != id);
       }
     },
+    removeLine: (state, action) => {
+      state.items = state.items.filter((item) => item.id != action.payload);
+    },
     clearCart: (state) => {
       state.items = [];
     },
   },
 });
 // console.log(cartSlice);
-export const { addItem, removeItem, clearCart } = cartSlice.actions;
+export const { addItem, removeItem, removeLine, clearCart } = cartSlice.actions;
 export default cartSlice.reducer;

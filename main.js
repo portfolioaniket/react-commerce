@@ -1,18 +1,18 @@
 import ReactDom from "react-dom/client";
 import App from "./App";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import Home from "./components/Home";
-import Contact from "./components/Contact";
+import Home from "./pages/HomePage";
+import Contact from "./pages/ContactPage";
 import Error from "./components/Error";
 import Details from "./components/Details";
-import Cart from "./components/Cart";
-import Checkout from "./components/Checkout";
+import Cart from "./pages/CartPage";
+import Checkout from "./pages/CheckoutPage";
 import { lazy, Suspense } from "react";
 
 const rootElement = document.getElementById("root");
 const root = ReactDom.createRoot(rootElement);
 
-const About = lazy(() => import("./components/About"));
+const About = lazy(() => import("./pages/AboutPage"));
 const routeConfig = createBrowserRouter([
   {
     path: "/",

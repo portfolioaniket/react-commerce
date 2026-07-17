@@ -1,12 +1,9 @@
 import { useDispatch } from "react-redux";
-import styles from "../css/Button.module.scss";
 import { useToast } from "../utils/contexts/ToastContext";
 import { addItem, removeItem } from "../utils/store/cartSlice";
 
 const AddToCart = ({
   quantity,
-  onDecrement,
-  onIncrement,
   id,
   title,
   thumbnail,
@@ -16,25 +13,21 @@ const AddToCart = ({
   const { addToast } = useToast();
   if (quantity < 1) {
     return (
-      <div>
         <button
-          className="bg-blue-600 p-2 rounded-lg text-white"
+          className="button button-primary add-button"
           onClick={() => {
-            // onIncrement();
             addToast("Added to Cart");
             dispatch(addItem({ id, title, thumbnail, price }));
           }}
         >
           Add to Cart
         </button>
-      </div>
     );
   }
   return (
-    <div className="rounded-lg p-2 border flex justify-between w-24 h-10">
+    <div className="quantity-control" aria-label="Product quantity">
       <button
         onClick={() => {
-          // onDecrement();
           dispatch(removeItem(id));
         }}
       >
@@ -43,7 +36,6 @@ const AddToCart = ({
       <span>{quantity}</span>
       <button
         onClick={() => {
-          // onIncrement();
           dispatch(addItem({ id, title, thumbnail, price }));
         }}
       >

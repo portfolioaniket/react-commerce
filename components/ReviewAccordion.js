@@ -1,46 +1,24 @@
-import { useState } from "react";
-import StarRating from "../components/StarRating";
+import StarRating from "./StarRating";
 
-const ReviewAccordion = ({
-  name,
-  rating,
-  comment,
-  date,
-  isOpen,
-  setOpenIndex,
-  index,
-}) => {
-  const commentDate = new Date(date);
-  const formatted = commentDate.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+const ReviewAccordion = ({ name, rating, comment, date, isOpen, setOpenIndex, index }) => {
+  const formattedDate = date
+    ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(date))
+    : "Verified purchase";
+
   return (
-    <div className={`my-2  ${isOpen ? "shadow-2xl" : ""}`}>
-      <div className="flex justify-between border p-4 text-2xl">
-        <p>{name}</p>
-        <p>{formatted}</p>
-        <p
-          className="cursor-pointer"
-          onClick={() => {
-            setOpenIndex(isOpen ? -1 : index);
-          }}
-        >
-          {isOpen ? "^" : "v"}
-        </p>
-      </div>
-      {isOpen && (
-        <div
-          className={`transition-all duration-300 ease-in-out overflow-hidden ${
-            isOpen ? "max-h-40 p-4" : "max-h-0"
-          }`}
-        >
-          <p>{comment}</p>
-          <StarRating rating={rating} />
-        </div>
-      )}
-    </div>
+    <article className={`review-card ${isOpen ? "is-open" : ""}`}>
+      <button
+        className="review-trigger"
+        onClick={() => setOpenIndex(isOpen ? -1 : index)}
+        aria-expanded={isOpen}
+      >
+        <span className="review-avatar">{name?.charAt(0)?.toUpperCase() || "R"}</span>
+        <span className="review-summary"><strong>{name || "Verified customer"}</strong><small>{formattedDate}</small></span>
+        <span className="review-score"><StarRating rating={rating} /><small>Verified review</small></span>
+        <i className={`fa fa-chevron-${isOpen ? "up" : "down"} review-chevron`} aria-hidden="true" />
+      </button>
+      {isOpen && <div className="review-body"><p>{comment}</p></div>}
+    </article>
   );
 };
 export default ReviewAccordion;

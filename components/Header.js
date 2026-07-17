@@ -1,35 +1,20 @@
-import { useContext } from "react";
-import { Link } from "react-router";
-import ItemContext from "../utils/contexts/ItemContext";
+import { Link, NavLink } from "react-router";
 import { useSelector } from "react-redux";
 
 const Header = () => {
-  const { totalItems } = useContext(ItemContext);
-  const cart = useSelector((store) => {
-    return store.cart.items?.reduce((acc, i) => acc + i.qty, 0);
-  });
-  console.log(cart);
+  const cart = useSelector((store) => store.cart.items.reduce((total, item) => total + item.qty, 0));
   return (
-    <div className="flex p-2 py-4 mx-2 border fixed top-0 left-0 right-0 z-10 bg-white  text-lg rounded-lg justify-between">
-      <div className="logo">
-        <h2 className="text-2xl font-semibold text-gray-600">RevisionStore</h2>
-      </div>
-      <div className="links flex gap-2 text-gray-800">
-        <Link className=" hover:text-blue-700" to="/">
-          Home
+    <header className="site-header">
+      <Link className="brand" to="/">Revision<span>Store</span></Link>
+      <nav className="nav-links" aria-label="Main navigation">
+        <NavLink to="/">Shop</NavLink>
+        <NavLink to="/about">About</NavLink>
+        <NavLink to="/contact">Contact</NavLink>
+        <Link to="/cart" className="cart-link" aria-label={`Shopping cart with ${cart} items`}>
+          <i className="fa fa-shopping-bag" aria-hidden="true" /> <span>Cart</span><b>{cart}</b>
         </Link>
-        <Link className="hover:text-blue-700" to="/about">
-          About
-        </Link>
-        <Link className="hover:text-blue-700" to="/contact">
-          Contact
-        </Link>
-        <Link to={"/cart"} className="hover:text-blue-700">
-          <i className="fas fa fa-shopping-cart"></i>
-          <sup>{cart}</sup>
-        </Link>
-      </div>
-    </div>
+      </nav>
+    </header>
   );
 };
 export default Header;
