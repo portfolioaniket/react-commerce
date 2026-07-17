@@ -1,0 +1,16 @@
+$primary: #f0f0f0;
+
+.atcContainer {
+  button {
+    border: none;
+    margin: 0;
+    padding: 4px 8px;
+  }
+}
+.atcContainer {
+  display: flex;
+  justify-content: space-between;
+  border: solid 1px $primary;
+  width: 5rem;
+  align-items: center;
+}
